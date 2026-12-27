@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sightscript"
+version = "0.1.0"
+description = "Teach a computer by pictures what to see and what to press, build functions from it, and run them. No code needed."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md"]
+authors = [{ name = "Thai Hai Dang" }]
+keywords = ["automation", "image recognition", "ocr", "no-code", "visual programming", "windows"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: X11 Applications :: Qt",
+  "Intended Audience :: End Users/Desktop",
+  "Natural Language :: English",
+  "Natural Language :: Vietnamese",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "numpy>=2.0,<3",
+  "opencv-python-headless>=4.10,<6",
+  "Pillow>=10.4",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.7,<6.10"]
+dev = ["pytest>=8", "pytest-cov>=5", "pytest-xdist>=3.6", "ruff>=0.6", "mypy>=1.11"]
+windows = ["mss>=9; sys_platform == 'win32'"]
+ocr = ["rapidocr>=3.10,<4", "onnxruntime>=1.20"]
+package = ["pyinstaller>=6"]
+
+[project.scripts]
+sightscript = "sightscript.cli:main"
+
+[tool.setuptools]
+package-dir = { "sightscript" = "src/sightscript" }
+packages = [
+  "sightscript", "sightscript.domain", "sightscript.persistence", "sightscript.backends", "sightscript.backends.windows",
+  "sightscript.vision", "sightscript.training", "sightscript.ui", "sightscript.ui.pages", "sightscript.i18n",
+]
+
+[tool.setuptools.package-data]
+"sightscript.i18n" = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra --strict-markers"
+markers = [
+  "vplan(id): verification-plan item covered by the test",
+  "windows: needs a real Windows host (reported NOT RUN elsewhere)",
+]
+
+[tool.coverage.run]
+branch = false
+source = ["sightscript"]
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\.$"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+src = ["src", "."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = false
+files = ["src/sightscript"]
+
+[[tool.mypy.overrides]]
+module = "sightscript.ui.*"  # Qt widgets are covered by the UI tests
+ignore_errors = true
